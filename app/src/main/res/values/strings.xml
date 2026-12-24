@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">آکو پارت پودینه</string>
+    <string name="app_name_en">ACO PART PODINEH</string>
+    <string name="app_tagline">Automotive Wiring Harnesses &amp; Electrical Connectors</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_cart">Cart</string>
+    <string name="nav_orders">Orders</string>
+    <string name="nav_profile">Profile</string>
+    <string name="search_placeholder">Search product name or technical code</string>
+    <string name="currency_unit">IRR</string>
+    <string name="price_inquiry">Price Inquiry</string>
+    <string name="demo_data_notice">Offline Demo Mode — Sample catalog &amp; pricing in IRR only</string>
+    <string name="order_status_local">Local Order Registered</string>
+    <string name="offline_order_disclaimer">This is an offline version. Local orders are saved only on this device and have not been received by the company. Online payment and backend submission will be enabled in a future phase.</string>
+    <string name="categories_title">Product Categories</string>
+    <string name="group_wiring_harnesses">Automotive Wiring Harnesses</string>
+    <string name="group_connectors">Electrical Connectors &amp; Sockets</string>
+    <string name="group_complementary">Wires, Cables &amp; Accessories</string>
+    <string name="section_featured">Featured Products</string>
+    <string name="section_newest">Newest Products</string>
+    <string name="section_bestselling">Popular Parts</string>
+    <string name="section_special">Special Selection</string>
+    <string name="section_popular_categories">Popular Categories</string>
+    <string name="vehicle_finder_title">Find by Vehicle Compatibility</string>
+    <string name="add_to_cart">Add to Cart</string>
+    <string name="added_to_cart">Added to shopping cart</string>
+    <string name="out_of_stock">Out of Stock</string>
+    <string name="in_stock">Available</string>
+    <string name="checkout_title">Local Checkout</string>
+    <string name="review_order">Review Order</string>
+    <string name="submit_local_order">Save Local Order</string>
+    <string name="support_title">Sales Support</string>
+    <string name="about_title">About ACO PART PODINEH</string>
+    <string name="settings_title">Settings</string>
+    <string name="language_title">Language</string>
+    <string name="theme_title">Appearance</string>
+    <string name="favorites_title">Favorites</string>
+    <string name="addresses_title">Saved Addresses</string>
+</resources>

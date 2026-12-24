@@ -1,0 +1,6 @@
+{
+  "name": "آکو پارت پودینه",
+  "description": "کاتالوگ و فروشگاه تخصصی آفلاین دسته‌سیم خودرو، سوکت، کانکتور و سیم و کابل برق خودرو - ACO PART PODINEH",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

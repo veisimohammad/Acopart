@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">آکو پارت پودینه</string>
+    <string name="app_name_en">ACO PART PODINEH</string>
+    <string name="app_tagline">تخصصی دسته‌سیم، سوکت و کانکتورهای برق خودرو</string>
+    <string name="nav_home">خانه</string>
+    <string name="nav_cart">سبد خرید</string>
+    <string name="nav_orders">سفارشات</string>
+    <string name="nav_profile">پروفایل</string>
+    <string name="search_placeholder">نام محصول یا کد فنی را جستجو کنید</string>
+    <string name="currency_unit">ریال</string>
+    <string name="price_inquiry">استعلام قیمت</string>
+    <string name="demo_data_notice">نسخه آزمایشی آفلاین — داده‌های نمایشی با قیمت صرفاً به ریال</string>
+    <string name="order_status_local">ثبت محلی سفارش</string>
+    <string name="offline_order_disclaimer">این نسخه آفلاین است. سفارش ثبت‌شده فقط روی این دستگاه ذخیره می‌شود و توسط شرکت دریافت نشده است. پرداخت آنلاین و ارسال سفارش به سرور در فاز بعدی فعال خواهد شد.</string>
+    <string name="categories_title">دسته‌بندی محصولات</string>
+    <string name="group_wiring_harnesses">دسته‌سیم‌های خودرو</string>
+    <string name="group_connectors">سوکت و کانکتورهای الکتریکی</string>
+    <string name="group_complementary">سیم، کابل و تجهیزات جانبی</string>
+    <string name="section_featured">محصولات منتخب</string>
+    <string name="section_newest">جدیدترین محصولات</string>
+    <string name="section_bestselling">پرفروش‌ترین محصولات</string>
+    <string name="section_special">محصولات ویژه</string>
+    <string name="section_popular_categories">دسته‌بندی‌های پرطرفدار</string>
+    <string name="vehicle_finder_title">جستجو بر اساس خودرو</string>
+    <string name="add_to_cart">افزودن به سبد خرید</string>
+    <string name="added_to_cart">به سبد خرید اضافه شد</string>
+    <string name="out_of_stock">ناموجود</string>
+    <string name="in_stock">موجود</string>
+    <string name="checkout_title">ثبت محلی سفارش</string>
+    <string name="review_order">بازبینی سفارش</string>
+    <string name="submit_local_order">ثبت محلی سفارش</string>
+    <string name="support_title">پشتیبانی فروش</string>
+    <string name="about_title">درباره آکو پارت پودینه</string>
+    <string name="settings_title">تنظیمات</string>
+    <string name="language_title">زبان برنامه</string>
+    <string name="theme_title">پوسته ظاهری</string>
+    <string name="favorites_title">علاقه‌مندی‌ها</string>
+    <string name="addresses_title">آدرس‌های ذخیره‌شده</string>
+</resources>
