@@ -278,11 +278,12 @@ private fun MainAppShell(viewModel: AppViewModel) {
         }
     ) {
         if (currentOverlay != null) {
-            Box(
+            Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .windowInsetsPadding(WindowInsets.safeDrawing)
             ) {
+                Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
                 when (currentOverlay) {
                     is AppRoute.Catalog -> CatalogScreen(
                         categories = categories,
@@ -392,6 +393,60 @@ private fun MainAppShell(viewModel: AppViewModel) {
                         .align(Alignment.BottomCenter)
                         .padding(bottom = 16.dp)
                 )
+                }
+                NavigationBar(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    windowInsets = WindowInsets.navigationBars
+                ) {
+                    MainTab.entries.forEach { tab ->
+                        val selected = activeTab == tab
+                        NavigationBarItem(
+                            selected = selected,
+                            onClick = {
+                                backStack.clear()
+                                activeTab = tab
+                            },
+                            icon = {
+                                if (tab == MainTab.CART && cartSummary.totalQuantity > 0) {
+                                    BadgedBox(
+                                        badge = {
+                                            Badge(containerColor = AcoOrangeAccent) {
+                                                Text(
+                                                    LocaleFormatter.formatInt(cartSummary.totalQuantity, lang),
+                                                    color = AcoWhite
+                                                )
+                                            }
+                                        }
+                                    ) {
+                                        Icon(
+                                            if (selected) tab.selectedIcon else tab.unselectedIcon,
+                                            contentDescription = tabLabel(tab)
+                                        )
+                                    }
+                                } else {
+                                    Icon(
+                                        if (selected) tab.selectedIcon else tab.unselectedIcon,
+                                        contentDescription = tabLabel(tab)
+                                    )
+                                }
+                            },
+                            label = {
+                                Text(
+                                    tabLabel(tab),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
+                                )
+                            },
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = AcoNavyDeep,
+                                selectedTextColor = AcoNavyDeep,
+                                indicatorColor = AcoBlueSoft
+                            ),
+                            modifier = Modifier.testTag(tab.testTag)
+                        )
+                    }
+                }
             }
         } else {
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
