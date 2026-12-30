@@ -2,7 +2,7 @@ name: Build ACO PART PODINEH Android APK
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [ android-offline-apk-build ]
   pull_request:
     branches: [ main, master ]
     types: [ opened, synchronize, reopened ]
