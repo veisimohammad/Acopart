@@ -19,6 +19,7 @@ import com.example.core.repository.FavoriteRepository
 import com.example.core.repository.LocalCartRepository
 import com.example.core.repository.LocalOrderRepository
 import com.example.core.repository.LocalProductRepository
+import com.example.core.repository.WooCommerceCatalogRepository
 import com.example.core.repository.OrderRepository
 import com.example.core.repository.PreferencesRepository
 import com.example.core.repository.ProductRepository
@@ -39,6 +40,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private val database: AcoDatabase = AcoDatabase.getInstance(application)
     private val productRepository: ProductRepository =
         LocalProductRepository(database.categoryDao(), database.productDao())
+    private val remoteCatalogRepository = WooCommerceCatalogRepository(database)
     private val cartRepository: CartRepository =
         LocalCartRepository(database.cartDao(), database.productDao())
     private val orderRepository: OrderRepository =
@@ -95,9 +97,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     init {
+        // Room is observed immediately; a failed network request leaves the last cached catalog untouched.
         viewModelScope.launch {
-            runCatching { database.ensureSeeded() }
-                .onFailure { emitMessage(localizedError("خطا در آماده‌سازی پایگاه‌داده آفلاین", "Offline database initialization failed")) }
+            remoteCatalogRepository.syncCatalog()
         }
     }
 
