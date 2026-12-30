@@ -97,8 +97,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     init {
-        // Room is observed immediately; a failed network request leaves the last cached catalog untouched.
+        // Remove offline demonstration rows before showing the catalog; then load only live WooCommerce data.
         viewModelScope.launch {
+            remoteCatalogRepository.removeDemoCatalog()
             remoteCatalogRepository.syncCatalog()
         }
     }
