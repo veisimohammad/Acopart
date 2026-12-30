@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "AcoPartPodineh"
+rootProject.name = "Acopart"
 
 include(":app")
