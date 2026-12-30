@@ -17,6 +17,14 @@ import java.net.URL
 class WooCommerceCatalogRepository(private val database: AcoDatabase) {
     private val baseUrl = "https://akopart-pudineh.ir/wp-json/wc/store/v1"
 
+    /** Removes only offline demo products and their demo categories; preserves user data. */
+    suspend fun removeDemoCatalog() = withContext(Dispatchers.IO) {
+        database.withTransaction {
+            database.productDao().deleteDemoProducts()
+            database.categoryDao().deleteAll()
+        }
+    }
+
     suspend fun syncCatalog(): Result<Int> = withContext(Dispatchers.IO) {
         runCatching {
             val categoryRows = fetchAllPages("$baseUrl/products/categories")
@@ -133,7 +141,7 @@ class WooCommerceCatalogRepository(private val database: AcoDatabase) {
         val description = htmlToText(optString("description")).ifBlank { shortDescription }
         return ProductEntity(
             id = "wc-$remoteId", nameFa = name, nameEn = name, sku = sku,
-            technicalCode = sku, oemNumber = "", categoryId = categoryId,
+            technicalCode = "", oemNumber = "", categoryId = categoryId,
             categoryGroup = group, brand = "", descriptionFa = description,
             descriptionEn = description, imageKeysPacked = images.joinToString(";;"),
             specsPacked = "", compatibilityPacked = "", stockQuantity = stock.coerceAtLeast(0),
