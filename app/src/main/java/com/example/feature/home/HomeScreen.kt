@@ -48,7 +48,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.core.database.SeedCatalogData
 import com.example.core.localization.AppLanguage
 import com.example.core.model.Category
 import com.example.core.model.CategoryGroup
@@ -56,7 +55,6 @@ import com.example.core.model.Product
 import com.example.core.model.PromoSlide
 import com.example.core.ui.components.AcoLogoMark
 import com.example.core.ui.components.CategoryGridTile
-import com.example.core.ui.components.DemoModeStrip
 import com.example.core.ui.components.ProductCard
 import com.example.core.ui.components.PromoBannerCarousel
 import com.example.core.ui.components.SectionHeaderRow
@@ -88,6 +86,39 @@ fun HomeScreen(
     val bestsellingProducts = remember(products) { products.filter { it.isBestselling } }
     val specialProducts = remember(products) { products.filter { it.isSpecial } }
     val popularCategories = remember(categories) { categories.filter { it.isPopular }.take(8) }
+
+    // Home banners are derived only from the live WooCommerce catalog.
+    // Never fall back to the old hard-coded demo slides.
+    val livePromoSlides = remember(products, lang) {
+        products.asSequence()
+            .filter { product ->
+                product.imageKeys.firstOrNull()?.let {
+                    it.startsWith("https://") || it.startsWith("http://")
+                } == true
+            }
+            .take(5)
+            .map { product ->
+                val descriptionFa = product.descriptionFa.take(100)
+                    .ifBlank { "مشاهده مشخصات و جزئیات محصول" }
+                val descriptionEn = product.descriptionEn.take(100)
+                    .ifBlank { "View product details and specifications" }
+                PromoSlide(
+                    id = product.id,
+                    badgeFa = "محصولات آکوپارت",
+                    badgeEn = "ACOPART PRODUCTS",
+                    titleFa = product.nameFa,
+                    titleEn = product.nameEn,
+                    subtitleFa = descriptionFa,
+                    subtitleEn = descriptionEn,
+                    ctaFa = "مشاهده محصول",
+                    ctaEn = "View Product",
+                    imageKey = product.imageKeys.first(),
+                    targetCategoryGroup = product.categoryGroup,
+                    targetCategoryId = product.categoryId
+                )
+            }
+            .toList()
+    }
 
     val displayedGroupCategories = remember(categories, selectedGroupTab) {
         categories.filter { it.group == selectedGroupTab }.take(8)
@@ -209,19 +240,16 @@ fun HomeScreen(
             }
         }
 
-        // Offline demonstration notice
-        item(key = "demo_strip") {
-            DemoModeStrip(modifier = Modifier.padding(horizontal = 16.dp))
-        }
-
-        // Promotional Banner Carousel
-        item(key = "promo_banners") {
-            PromoBannerCarousel(
-                slides = SeedCatalogData.promoSlides,
-                onSlideClick = { slide: PromoSlide ->
-                    onOpenCatalog(slide.targetCategoryGroup, slide.targetCategoryId)
-                }
-            )
+        // Live product image carousel. It appears after the real catalog sync completes.
+        if (livePromoSlides.isNotEmpty()) {
+            item(key = "promo_banners") {
+                PromoBannerCarousel(
+                    slides = livePromoSlides,
+                    onSlideClick = { slide: PromoSlide ->
+                        onProductClick(slide.id)
+                    }
+                )
+            }
         }
 
         // Quick Domain Switch Cards (Wiring Harnesses vs Connectors)
