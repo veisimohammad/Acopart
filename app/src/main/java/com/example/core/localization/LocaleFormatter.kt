@@ -8,14 +8,14 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * STRICT CURRENCY RULE:
- * The ONLY supported currency in ACO PART PODINEH is Iranian Rial (IRR / ریال).
- * Never divide by 10, never calculate in Toman, and never display Toman.
+ * Monetary values are stored and calculated as integer Rial internally.
+ * WooCommerce Store API prices arrive in Toman; conversion is performed at the API boundary.
+ * Customer-facing prices are displayed in Toman.
  */
 object LocaleFormatter {
-    const val CURRENCY_CODE = "IRR"
-    const val CURRENCY_FA = "ریال"
-    const val CURRENCY_EN = "IRR"
+    const val CURRENCY_CODE = "IRT"
+    const val CURRENCY_FA = "تومان"
+    const val CURRENCY_EN = "Toman"
 
     private val latinGroupingFormat = DecimalFormat("#,###", DecimalFormatSymbols(Locale.US))
 
@@ -60,12 +60,12 @@ object LocaleFormatter {
         if (priceRial == null) {
             return if (language == AppLanguage.PERSIAN) "استعلام قیمت" else "Price Inquiry"
         }
-        val num = formatNumber(priceRial, language)
+        val num = formatNumber(priceRial / 10L, language)
         return if (language == AppLanguage.PERSIAN) "$num $CURRENCY_FA" else "$num $CURRENCY_EN"
     }
 
     fun formatDiscountRial(discountRial: Long, language: AppLanguage): String {
-        val num = formatNumber(discountRial.coerceAtLeast(0L), language)
+        val num = formatNumber(discountRial.coerceAtLeast(0L) / 10L, language)
         return if (language == AppLanguage.PERSIAN) "-$num $CURRENCY_FA" else "-$num $CURRENCY_EN"
     }
 
