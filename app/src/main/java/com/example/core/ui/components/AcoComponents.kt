@@ -96,12 +96,13 @@ fun AcoAsyncDrawable(
     contentScale: ContentScale = ContentScale.Crop
 ) {
     val resId = ImageAssetMapper.drawableForKey(imageKey)
-    val previewPainter = if (LocalInspectionMode.current) painterResource(resId) else null
+    val fallbackPainter = painterResource(resId)
+    val model = if (imageKey.startsWith("https://") || imageKey.startsWith("http://")) imageKey else resId
     AsyncImage(
-        model = resId,
+        model = model,
         contentDescription = contentDescription,
-        placeholder = previewPainter,
-        error = previewPainter,
+        placeholder = fallbackPainter,
+        error = fallbackPainter,
         modifier = modifier,
         contentScale = contentScale
     )
