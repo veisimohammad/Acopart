@@ -17,6 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -86,6 +87,8 @@ fun CatalogScreen(
                     product.categoryIds.any { it in selectedCategoryIds })
         }
     }
+    var visiblePage by remember(selectedGroup, selectedCategoryId, products) { mutableStateOf(1) }
+    val visibleProducts = filteredProducts.take(visiblePage * 40)
 
     val selectedCategory = remember(categories, selectedCategoryId) {
         categories.firstOrNull { it.id == selectedCategoryId }
@@ -251,7 +254,7 @@ fun CatalogScreen(
                     )
                 }
             } else {
-                items(filteredProducts.chunked(2)) { pair ->
+                items(visibleProducts.chunked(2)) { pair ->
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -267,6 +270,23 @@ fun CatalogScreen(
                             )
                         }
                         if (pair.size == 1) Spacer(Modifier.weight(1f))
+                    }
+                }
+            }
+
+            if (visibleProducts.size < filteredProducts.size) {
+                item(key = "catalog_load_more") {
+                    Button(
+                        onClick = { visiblePage += 1 },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            if (lang == AppLanguage.PERSIAN) {
+                                "نمایش ۴۰ محصول دیگر"
+                            } else {
+                                "Load 40 more products"
+                            }
+                        )
                     }
                 }
             }
