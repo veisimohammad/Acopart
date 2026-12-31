@@ -100,6 +100,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         // Keep the last valid catalog visible until a complete remote snapshot is fetched.
         // The repository replaces cached rows atomically only after validation succeeds.
         viewModelScope.launch {
+            remoteCatalogRepository.removeDemoProducts()
             remoteCatalogRepository.syncCatalog()
         }
     }
