@@ -15,7 +15,8 @@ data class CategoryEntity(
     val sortOrder: Int,
     val isPopular: Boolean,
     val isActive: Boolean,
-    val hasStockNotice: Boolean
+    val hasStockNotice: Boolean,
+    val parentId: String = "0"
 )
 
 @Entity(
@@ -62,7 +63,8 @@ data class ProductEntity(
     val waterproofRating: String,
     val terminalType: String,
     val connectorGender: String,
-    val isDemoData: Boolean
+    val isDemoData: Boolean,
+    val categoryIdsPacked: String = ""
 )
 
 @Entity(tableName = "favorites")
