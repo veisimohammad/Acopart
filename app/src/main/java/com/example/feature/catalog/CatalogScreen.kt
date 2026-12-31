@@ -366,8 +366,6 @@ fun VehicleCompatibilityScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            item { DemoModeStrip() }
-
             item {
                 Text(
                     text = if (lang == AppLanguage.PERSIAN) "سازنده خودرو" else "Manufacturer",
