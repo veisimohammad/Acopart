@@ -70,7 +70,6 @@ import com.example.core.localization.LocaleFormatter
 import com.example.core.model.Product
 import com.example.core.ui.components.AcoAsyncDrawable
 import com.example.core.ui.components.AvailabilityBadge
-import com.example.core.ui.components.DemoModeStrip
 import com.example.core.ui.components.ProductCard
 import com.example.core.ui.components.SectionHeaderRow
 import com.example.core.ui.theme.AcoError
@@ -110,7 +109,7 @@ fun ProductDetailScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = product.technicalCode,
+                        text = title,
                         style = MaterialTheme.typography.titleMedium.copy(fontFamily = JetBrainsMonoFontFamily)
                     )
                 },
@@ -132,7 +131,8 @@ fun ProductDetailScreen(
                             val shareText = buildString {
                                 append("ACO PART PODINEH | آکو پارت پودینه\n")
                                 append(title).append('\n')
-                                append("SKU: ").append(product.sku).append(" | Tech Code: ").append(product.technicalCode).append('\n')
+                                if (product.sku.isNotBlank() && !product.sku.startsWith("WC-")) append("SKU: ").append(product.sku).append('\n')
+                                if (product.technicalCode.isNotBlank()) append("کد فنی: ").append(product.technicalCode).append('\n')
                                 append(LocaleFormatter.formatPriceRial(product.effectivePriceRial, lang))
                             }
                             val intent = Intent(Intent.ACTION_SEND).apply {
@@ -275,8 +275,6 @@ fun ProductDetailScreen(
                 }
             }
 
-            item { DemoModeStrip(modifier = Modifier.padding(horizontal = 16.dp)) }
-
             // Title, Identifiers & Price in IRR
             item {
                 Card(
@@ -300,11 +298,13 @@ fun ProductDetailScreen(
                                 stockQuantity = product.stockQuantity,
                                 isInquiry = product.priceRial == null
                             )
-                            Text(
-                                text = product.brand,
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.secondary
-                            )
+                            if (product.brand.isNotBlank()) {
+                                Text(
+                                    text = product.brand,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.secondary
+                                )
+                            }
                         }
                         Text(text = title, style = MaterialTheme.typography.headlineSmall)
                         if (product.hasDiscount && product.priceRial != null) {
@@ -320,9 +320,15 @@ fun ProductDetailScreen(
                             color = if (product.effectivePriceRial == null) AcoOrangeAccent else MaterialTheme.colorScheme.primary
                         )
                         HorizontalDivider()
-                        KeyValRow("SKU", product.sku, mono = true)
-                        KeyValRow(if (lang == AppLanguage.PERSIAN) "کد فنی" else "Technical Code", product.technicalCode, mono = true)
-                        KeyValRow(if (lang == AppLanguage.PERSIAN) "شماره OEM" else "OEM Number", product.oemNumber, mono = true)
+                        if (product.sku.isNotBlank() && !product.sku.startsWith("WC-")) {
+                            KeyValRow("SKU", product.sku, mono = true)
+                        }
+                        if (product.technicalCode.isNotBlank()) {
+                            KeyValRow(if (lang == AppLanguage.PERSIAN) "کد فنی" else "Technical Code", product.technicalCode, mono = true)
+                        }
+                        if (product.oemNumber.isNotBlank()) {
+                            KeyValRow(if (lang == AppLanguage.PERSIAN) "شماره OEM" else "OEM Number", product.oemNumber, mono = true)
+                        }
                         if (warranty.isNotBlank()) {
                             KeyValRow(if (lang == AppLanguage.PERSIAN) "گارانتی" else "Warranty", warranty)
                         }
@@ -330,25 +336,27 @@ fun ProductDetailScreen(
                 }
             }
 
-            // Description
-            item {
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-                ) {
-                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(
-                            text = if (lang == AppLanguage.PERSIAN) "توضیحات محصول" else "Description",
-                            style = MaterialTheme.typography.titleMedium
-                        )
-                        Text(
-                            text = description,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+            // Show descriptions only when supplied by the live WooCommerce product.
+            if (description.isNotBlank()) {
+                item {
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(
+                                text = if (lang == AppLanguage.PERSIAN) "توضیحات محصول" else "Description",
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                            Text(
+                                text = description,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
                 }
             }
@@ -451,9 +459,9 @@ fun ProductDetailScreen(
             text = {
                 Text(
                     if (lang == AppLanguage.PERSIAN) {
-                        "در نسخه اول آفلاین، ارتباط مستقیم با سرور فعال نیست. اطلاعات تماس رسمی شرکت پس از اتصال پنل مدیریت در این بخش نمایش داده خواهد شد."
+                        "اطلاعات تماس واحد فروش پس از نهایی شدن، در همین بخش نمایش داده می‌شود."
                     } else {
-                        "Direct server connectivity is disabled in offline v1.0. Verified company sales contacts will be configured via the future admin panel."
+                        "Verified company sales contact details will be displayed here once finalized."
                     }
                 )
             },

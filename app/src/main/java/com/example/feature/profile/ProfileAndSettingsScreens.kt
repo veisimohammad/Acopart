@@ -131,7 +131,7 @@ fun ProfileScreen(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = profile.fullName.ifBlank {
-                                    if (lang == AppLanguage.PERSIAN) "کاربر مهمان (آفلاین)" else "Guest Customer (Offline)"
+                                    if (lang == AppLanguage.PERSIAN) "کاربر مهمان" else "Guest Customer"
                                 },
                                 style = MaterialTheme.typography.titleMedium,
                                 color = AcoWhite
@@ -252,14 +252,14 @@ fun ProfileScreen(
                         ProfileMenuRow(
                             icon = Icons.Filled.SupportAgent,
                             title = if (lang == AppLanguage.PERSIAN) "پشتیبانی مشتریان" else "Customer Support",
-                            subtitle = if (lang == AppLanguage.PERSIAN) "راهنمای نسخه آفلاین" else "Offline edition info",
+                            subtitle = "",
                             onClick = { showSupportDialog = true }
                         )
                         HorizontalDivider()
                         ProfileMenuRow(
                             icon = Icons.Filled.Info,
                             title = if (lang == AppLanguage.PERSIAN) "درباره آکو پارت پودینه" else "About ACO PART PODINEH",
-                            subtitle = "ACO PART PODINEH • v1.0.0",
+                            subtitle = "",
                             onClick = onOpenAbout,
                             testTag = "profile_about_row"
                         )
@@ -311,9 +311,9 @@ fun ProfileScreen(
             text = {
                 Text(
                     if (lang == AppLanguage.PERSIAN) {
-                        "این نسخه کاملاً آفلاین است و داده‌های شما با هیچ سروری همگام‌سازی نمی‌شوند. شماره تماس و راه‌های ارتباطی رسمی شرکت در فاز اتصال سرور اضافه خواهند شد."
+                        "راه‌های ارتباطی و اطلاعات تماس پشتیبانی مشتریان پس از نهایی شدن، در همین بخش قرار می‌گیرد."
                     } else {
-                        "This edition runs strictly offline and does not sync data across devices. Official company contacts will be added after backend integration."
+                        "Customer support contact details will be displayed here once they are finalized."
                     }
                 )
             },
@@ -346,7 +346,9 @@ private fun ProfileMenuRow(
         Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
         Column(modifier = Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleSmall)
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (subtitle.isNotBlank()) {
+                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
         Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
@@ -576,32 +578,23 @@ fun AboutScreen(onBack: () -> Unit) {
                     shape = RoundedCornerShape(16.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
                 ) {
-                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(
+                        modifier = Modifier.padding(20.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
                         Text(
-                            if (lang == AppLanguage.PERSIAN) "حوزه فعالیت تخصصی" else "Specialization",
-                            style = MaterialTheme.typography.titleSmall
+                            if (lang == AppLanguage.PERSIAN) "شرکت آکو پارت" else "ACO PART Company",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
                             if (lang == AppLanguage.PERSIAN) {
-                                "کاتالوگ دیجیتال و سامانه ثبت محلی سفارش تخصصی دسته‌سیم‌های خودرو، سوکت و کانکتورهای ضدآب و چندپین، سوکت سنسور و ECU، سرسیم، ترمینال، سیم و کابل برق خودرو."
+                                "شرکت آکو پارت با بیش از ۱۵ سال تجربه در زمینه تولید قطعات برقی خودرو، همواره بر کیفیت، استانداردهای تولید و رضایت مشتریان تمرکز داشته است.\n\nمحصولات ما با بهره‌گیری از مواد اولیه استاندارد و باکیفیت تولید می‌شوند تا پاسخ‌گوی نیاز بازار و فعالان صنعت قطعات خودرو باشند.\n\nآکو پارت با همکاری گسترده با شرکت‌های پخش و برندهای معتبر، آمادگی دارد محصولات خود را به‌صورت مستقیم و بدون واسطه، با قیمت مناسب و در سراسر کشور عرضه و ارسال نماید."
                             } else {
-                                "Specialized offline digital catalog and local order app for automotive wiring harnesses, waterproof and multi-pin connectors, sensor & ECU sockets, crimp terminals, and automotive electrical cables."
+                                "With more than 15 years of experience in manufacturing automotive electrical parts, ACO PART is committed to quality, manufacturing standards, and customer satisfaction.\n\nOur products are manufactured using high-quality materials that meet established standards and are designed to serve the needs of the automotive parts market.\n\nThrough our cooperation with distribution companies and reputable brands, ACO PART is ready to supply and deliver its products nationwide directly, without intermediaries, at competitive prices."
                             },
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        HorizontalDivider()
-                        Text(
-                            if (lang == AppLanguage.PERSIAN) "وضعیت نسخه ۱.۰" else "Version 1.0 Status",
-                            style = MaterialTheme.typography.titleSmall
-                        )
-                        Text(
-                            if (lang == AppLanguage.PERSIAN) {
-                                "• کاملاً آفلاین با پایگاه‌داده Room\n• قیمت‌گذاری و محاسبات صرفاً به ریال (IRR)\n• آماده اتصال به سرور Node.js / TypeScript / PostgreSQL در فاز آینده\n• فاقد اتصال به درگاه پرداخت آنلاین در این نسخه"
-                            } else {
-                                "• 100% offline with local Room database\n• Strictly Iranian Rial (IRR) integer pricing\n• Architecture prepared for future Node.js / TypeScript / PostgreSQL API\n• No live online payment in this offline release"
-                            },
-                            style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }

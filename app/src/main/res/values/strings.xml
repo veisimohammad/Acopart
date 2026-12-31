@@ -10,9 +10,7 @@
     <string name="search_placeholder">Search product name or technical code</string>
     <string name="currency_unit">IRR</string>
     <string name="price_inquiry">Price Inquiry</string>
-    <string name="demo_data_notice">Offline Demo Mode — Sample catalog &amp; pricing in IRR only</string>
     <string name="order_status_local">Local Order Registered</string>
-    <string name="offline_order_disclaimer">This is an offline version. Local orders are saved only on this device and have not been received by the company. Online payment and backend submission will be enabled in a future phase.</string>
     <string name="categories_title">Product Categories</string>
     <string name="group_wiring_harnesses">Automotive Wiring Harnesses</string>
     <string name="group_connectors">Electrical Connectors &amp; Sockets</string>

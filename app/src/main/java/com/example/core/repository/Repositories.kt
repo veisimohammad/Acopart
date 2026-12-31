@@ -75,7 +75,9 @@ class LocalProductRepository(
 
         val filtered = allProducts.filter { p ->
             if (filter.categoryGroup != null && p.categoryGroup != filter.categoryGroup) return@filter false
-            if (!filter.categoryId.isNullOrBlank() && p.categoryId != filter.categoryId) return@filter false
+            if (!filter.categoryId.isNullOrBlank() &&
+                p.categoryId != filter.categoryId && filter.categoryId !in p.categoryIds
+            ) return@filter false
             if (filter.availableOnly && (!p.isAvailable || p.stockQuantity <= 0)) return@filter false
             if (!filter.brand.isNullOrBlank() && !p.brand.equals(filter.brand, ignoreCase = true)) return@filter false
             if (!filter.harnessType.isNullOrBlank() && !p.harnessType.equals(filter.harnessType, ignoreCase = true)) return@filter false
@@ -136,7 +138,7 @@ class LocalProductRepository(
 
 /**
  * Placeholder contract for the future Node.js/TypeScript/PostgreSQL REST API.
- * Strictly inert in v1.0 offline mode.
+ * Reserved for backend integration.
  */
 interface FutureRemoteProductRepository {
     suspend fun fetchCatalogSnapshot(): Result<List<RemoteProductDto>>
@@ -229,7 +231,7 @@ class LocalCartRepository(
     companion object {
         /**
          * Pure integer Rial calculation helper (easily unit-tested).
-         * Shipping cost in v1.0 offline mode is 0 IRR until carrier tariffs are configured in backend.
+         * Shipping cost defaults to 0 IRR until carrier tariffs are configured in the backend.
          */
         fun calculateSummaryRial(items: List<CartItem>, configuredShippingRial: Long = 0L): CartSummary {
             val subtotal = items.sumOf { it.lineSubtotalRial }

@@ -8,10 +8,8 @@ import com.example.core.model.PromoSlide
 import com.example.core.model.VehicleCompatibility
 
 /**
- * Demonstration offline catalog for ACO PART PODINEH (آکو پارت پودینه).
- * IMPORTANT: All prices (in IRR / ریال), stock counts, SKUs, and compatibility records
- * below are clearly labeled demonstration entries for offline catalog testing.
- * Real inventory will replace these records via the future administration system.
+ * Initial catalog structure for ACO PART PODINEH (آکو پارت پودینه).
+ * Product records are temporary placeholders and are removed before remote catalog sync.
  */
 object SeedCatalogData {
 
@@ -35,8 +33,8 @@ object SeedCatalogData {
             badgeEn = "Automotive Wiring Systems",
             titleFa = "دسته‌سیم‌های موتور، داشبورد و بدنه",
             titleEn = "Engine, Dashboard & Body Harnesses",
-            subtitleFa = "طراحی‌شده بر اساس استاندارد برق خودرو • نمایش کاتالوگ آفلاین",
-            subtitleEn = "Automotive electrical standard catalog • Offline demonstration mode",
+            subtitleFa = "طراحی‌شده بر اساس استاندارد برق خودرو",
+            subtitleEn = "Automotive electrical standard catalog",
             ctaFa = "مشاهده دسته‌سیم‌ها",
             ctaEn = "Browse Harnesses",
             imageKey = "hero_banner",
@@ -61,7 +59,7 @@ object SeedCatalogData {
             badgeEn = "Cables & Crimp Terminals",
             titleFa = "کابل‌های تقویتی، خرطومی و سرسیم خودرو",
             titleEn = "Booster Cables, Looms & Terminals",
-            subtitleFa = "قیمت‌ها صرفاً به ریال (IRR) در نسخه نمایشی آفلاین",
+            subtitleFa = "قیمت‌ها به ریال (IRR)",
             subtitleEn = "All catalog pricing strictly in Iranian Rial (IRR)",
             ctaFa = "مشاهده تجهیزات جانبی",
             ctaEn = "View Accessories",
@@ -117,15 +115,14 @@ object SeedCatalogData {
             categoryId = "cat_engine_harness",
             categoryGroup = CategoryGroup.WIRING_HARNESSES,
             brand = "ACO PART PODINEH",
-            descriptionFa = "نمونه نمایشی دسته‌سیم اصلی موتور دارای روکش خرطومی مقاوم در برابر حرارت و سوکت‌های آب‌بندی‌شده. این کالا صرفاً جهت نمایش ساختار کاتالوگ آفلاین ثبت شده است.",
-            descriptionEn = "Demonstration engine wiring harness entry featuring corrugated heat-resistant loom and sealed connectors. Offline catalog sample data.",
+            descriptionFa = "دسته‌سیم اصلی موتور دارای روکش خرطومی مقاوم در برابر حرارت و سوکت‌های آب‌بندی‌شده.",
+            descriptionEn = "Engine wiring harness featuring corrugated heat-resistant loom and sealed connectors.",
             imageKeys = listOf("harness", "hero_banner"),
             specs = listOf(
                 ProductSpec("نوع دسته‌سیم", "Harness Type", "اصلی موتور", "Main Engine"),
                 ProductSpec("تعداد رشته سیم (نمونه)", "Wire Count (Demo)", "۴۸ رشته", "48 wires"),
                 ProductSpec("طول تقریبی کابل", "Approx. Length", "۱۸۵ سانتی‌متر", "185 cm"),
                 ProductSpec("تعداد کانکتور", "Connector Count", "۱۴ عدد", "14 pcs"),
-                ProductSpec("وضعیت داده", "Data Status", "داده نمایشی آفلاین", "Offline Demo Data")
             ),
             compatibility = listOf(
                 VehicleCompatibility("ایران‌خودرو", "پژو ۲۰۶ تیپ ۵ (نمونه)", "1395-1400", "TU5"),

@@ -34,7 +34,8 @@ data class Category(
     val sortOrder: Int,
     val isPopular: Boolean = false,
     val isActive: Boolean = true,
-    val hasStockNotice: Boolean = true
+    val hasStockNotice: Boolean = true,
+    val parentId: String = "0"
 )
 
 data class VehicleCompatibility(
@@ -80,7 +81,7 @@ data class Product(
     val isNewest: Boolean = false,
     val isBestselling: Boolean = false,
     val isSpecial: Boolean = false,
-    // Optional category-specific technical attributes for offline search filters
+    // Optional category-specific technical attributes for search filters
     val harnessType: String = "",
     val wireCount: Int? = null,
     val cableLengthCm: Int? = null,
@@ -91,7 +92,8 @@ data class Product(
     val waterproofRating: String = "",
     val terminalType: String = "",
     val connectorGender: String = "",
-    val isDemoData: Boolean = true
+    val isDemoData: Boolean = true,
+    val categoryIds: List<String> = emptyList()
 ) {
     val effectivePriceRial: Long?
         get() = priceRial?.let { (it - discountRial).coerceAtLeast(0L) }

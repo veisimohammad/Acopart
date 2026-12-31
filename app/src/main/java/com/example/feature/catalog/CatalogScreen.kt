@@ -17,6 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -38,7 +39,6 @@ import com.example.core.localization.AppLanguage
 import com.example.core.model.Category
 import com.example.core.model.CategoryGroup
 import com.example.core.model.Product
-import com.example.core.ui.components.DemoModeStrip
 import com.example.core.ui.components.EmptyStateView
 import com.example.core.ui.components.ProductCard
 import com.example.core.ui.components.SectionHeaderRow
@@ -65,14 +65,30 @@ fun CatalogScreen(
     val lang = LocalAppLanguage.current
     var selectedGroup by remember(initialGroup) { mutableStateOf(initialGroup) }
     var selectedCategoryId by remember(initialCategoryId) { mutableStateOf(initialCategoryId) }
-    var showCategoriesOverview by remember(initialCategoryId) { mutableStateOf(initialCategoryId == null) }
+    var showCategoriesOverview by remember(initialCategoryId) { mutableStateOf(true) }
 
-    val filteredProducts = remember(products, selectedGroup, selectedCategoryId) {
-        products.filter { p ->
-            (selectedGroup == null || p.categoryGroup == selectedGroup) &&
-                (selectedCategoryId == null || p.categoryId == selectedCategoryId)
+    val selectedCategoryIds = remember(categories, selectedCategoryId) {
+        if (selectedCategoryId == null) emptySet() else {
+            val descendants = mutableSetOf<String>()
+            fun collect(id: String) {
+                if (descendants.add(id)) {
+                    categories.filter { it.parentId == id }.forEach { collect(it.id) }
+                }
+            }
+            collect(selectedCategoryId!!)
+            descendants
         }
     }
+
+    val filteredProducts = remember(products, selectedGroup, selectedCategoryId, selectedCategoryIds) {
+        products.filter { product ->
+            (selectedGroup == null || product.categoryGroup == selectedGroup) &&
+                (selectedCategoryId == null || product.categoryId in selectedCategoryIds ||
+                    product.categoryIds.any { it in selectedCategoryIds })
+        }
+    }
+    var visiblePage by remember(selectedGroup, selectedCategoryId, products) { mutableStateOf(1) }
+    val visibleProducts = filteredProducts.take(visiblePage * 40)
 
     val selectedCategory = remember(categories, selectedCategoryId) {
         categories.firstOrNull { it.id == selectedCategoryId }
@@ -124,7 +140,7 @@ fun CatalogScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            item { DemoModeStrip() }
+            // Categories are loaded dynamically from the WooCommerce catalog.
 
             // Group filter chips
             item {
@@ -170,26 +186,39 @@ fun CatalogScreen(
             }
 
             if (showCategoriesOverview) {
-                val visibleGroups = if (selectedGroup != null) listOf(selectedGroup!!) else CategoryGroup.entries
-                visibleGroups.forEach { grp ->
-                    val grpCats = categories.filter { it.group == grp }
-                    item(key = "cat_group_${grp.id}") {
+                val childCategories = categories.filter { category ->
+                    category.parentId == (selectedCategoryId ?: "0") &&
+                        (selectedGroup == null || category.group == selectedGroup)
+                }
+                if (childCategories.isNotEmpty() || selectedCategory != null) {
+                    item(key = "dynamic_category_tree") {
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             SectionHeaderRow(
-                                title = when (grp) {
-                                    CategoryGroup.WIRING_HARNESSES -> if (lang == AppLanguage.PERSIAN) "گروه A: دسته‌سیم‌های خودرو" else "Group A: Wiring Harnesses"
-                                    CategoryGroup.CONNECTORS -> if (lang == AppLanguage.PERSIAN) "گروه B: سوکت و کانکتورها" else "Group B: Electrical Connectors"
-                                    CategoryGroup.COMPLEMENTARY -> if (lang == AppLanguage.PERSIAN) "گروه C: محصولات تکمیلی" else "Group C: Complementary Products"
+                                title = when {
+                                    selectedCategory != null -> if (lang == AppLanguage.PERSIAN) "زیرمجموعه‌های ${selectedCategory.nameFa}" else "Subcategories of ${selectedCategory.nameEn}"
+                                    selectedGroup == CategoryGroup.WIRING_HARNESSES -> if (lang == AppLanguage.PERSIAN) "دسته‌سیم‌های خودرو" else "Wiring Harnesses"
+                                    selectedGroup == CategoryGroup.CONNECTORS -> if (lang == AppLanguage.PERSIAN) "سوکت و کانکتورها" else "Connectors & Sockets"
+                                    selectedGroup == CategoryGroup.COMPLEMENTARY -> if (lang == AppLanguage.PERSIAN) "محصولات تکمیلی" else "Complementary Products"
+                                    else -> if (lang == AppLanguage.PERSIAN) "دسته‌بندی‌های فروشگاه" else "Store Categories"
+                                },
+                                actionLabel = if (selectedCategory != null) {
+                                    if (lang == AppLanguage.PERSIAN) "بازگشت به بالاتر" else "Parent category"
+                                } else null,
+                                onActionClick = {
+                                    selectedCategoryId = selectedCategory?.parentId?.takeIf { it != "0" }
+                                    showCategoriesOverview = true
                                 }
                             )
-                            ResponsiveCategoryGrid(
-                                categories = grpCats,
-                                onCategoryClick = { cat ->
-                                    selectedGroup = cat.group
-                                    selectedCategoryId = cat.id
-                                    showCategoriesOverview = false
-                                }
-                            )
+                            if (childCategories.isNotEmpty()) {
+                                ResponsiveCategoryGrid(
+                                    categories = childCategories,
+                                    onCategoryClick = { category ->
+                                        selectedGroup = category.group
+                                        selectedCategoryId = category.id
+                                        showCategoriesOverview = true
+                                    }
+                                )
+                            }
                         }
                     }
                 }
@@ -211,11 +240,11 @@ fun CatalogScreen(
             if (filteredProducts.isEmpty()) {
                 item {
                     EmptyStateView(
-                        title = if (lang == AppLanguage.PERSIAN) "محصولی در این دسته ثبت نشده" else "No demo items in this category",
+                        title = if (lang == AppLanguage.PERSIAN) "در این دسته‌بندی هنوز محصولی ثبت نشده است" else "No products are currently assigned to this category",
                         subtitle = if (lang == AppLanguage.PERSIAN) {
-                            "همه دسته‌بندی‌ها برای مدیریت آینده آماده شده‌اند. برخی دسته‌ها در نسخه نمایشی آفلاین فاقد موجودی نمونه هستند."
+                            "محصولات این بخش پس از ثبت و انتشار در فروشگاه، در همگام‌سازی بعدی نمایش داده می‌شوند."
                         } else {
-                            "All categories are editable for the future admin system. Some categories have no sample stock in offline mode."
+                            "Products appear here after they are published in the online store and the catalog is synchronized."
                         },
                         actionLabel = if (lang == AppLanguage.PERSIAN) "مشاهده همه محصولات" else "Show All Products",
                         onAction = {
@@ -225,7 +254,7 @@ fun CatalogScreen(
                     )
                 }
             } else {
-                items(filteredProducts.chunked(2)) { pair ->
+                items(visibleProducts.chunked(2)) { pair ->
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -241,6 +270,23 @@ fun CatalogScreen(
                             )
                         }
                         if (pair.size == 1) Spacer(Modifier.weight(1f))
+                    }
+                }
+            }
+
+            if (visibleProducts.size < filteredProducts.size) {
+                item(key = "catalog_load_more") {
+                    Button(
+                        onClick = { visiblePage += 1 },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            if (lang == AppLanguage.PERSIAN) {
+                                "نمایش ۴۰ محصول دیگر"
+                            } else {
+                                "Load 40 more products"
+                            }
+                        )
                     }
                 }
             }
@@ -320,8 +366,6 @@ fun VehicleCompatibilityScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            item { DemoModeStrip() }
-
             item {
                 Text(
                     text = if (lang == AppLanguage.PERSIAN) "سازنده خودرو" else "Manufacturer",

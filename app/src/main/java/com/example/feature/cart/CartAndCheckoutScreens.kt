@@ -152,7 +152,7 @@ fun CartScreen(
                 subtitle = if (lang == AppLanguage.PERSIAN) {
                     "دسته‌سیم‌ها و سوکت‌های مورد نیاز خود را از کاتالوگ اضافه کنید"
                 } else {
-                    "Add wiring harnesses or connectors from the offline catalog"
+                    "Add wiring harnesses or connectors from the catalog"
                 },
                 actionLabel = if (lang == AppLanguage.PERSIAN) "مشاهده کاتالوگ" else "Browse Catalog",
                 onAction = onBrowseCatalog,
@@ -297,7 +297,7 @@ fun SummaryTotalsCard(summary: CartSummary) {
                 )
             }
             PriceRow(
-                label = if (lang == AppLanguage.PERSIAN) "هزینه ارسال (نسخه آفلاین)" else "Shipping (Offline v1)",
+                label = if (lang == AppLanguage.PERSIAN) "هزینه ارسال" else "Shipping",
                 value = LocaleFormatter.formatPriceRial(summary.shippingRial, lang)
             )
             HorizontalDivider()
@@ -399,7 +399,7 @@ fun CheckoutScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // Mandatory honest offline disclaimer
+            // Clearly explain the current order-submission status
             item {
                 Surface(
                     color = MaterialTheme.colorScheme.tertiaryContainer,
@@ -414,9 +414,9 @@ fun CheckoutScreen(
                         Icon(Icons.Filled.Info, contentDescription = null, tint = AcoOrangeAccent)
                         Text(
                             text = if (lang == AppLanguage.PERSIAN) {
-                                "توجه: این نسخه آفلاین است. سفارش ثبت‌شده فقط روی همین دستگاه ذخیره می‌شود و توسط شرکت دریافت نشده است. پرداخت آنلاین و ارسال سفارش به سرور در فاز بعدی فعال خواهد شد."
+                                "توجه: ثبت نهایی سفارش و ارسال آن به شرکت هنوز فعال نشده است. اطلاعات این سفارش فعلاً فقط روی همین دستگاه ذخیره می‌شود و به شرکت ارسال نشده است. تا زمان فعال شدن این قابلیت، سفارش نهایی محسوب نمی‌شود."
                             } else {
-                                "Notice: Offline version. This order is saved locally on your device only and has NOT been received by ACO PART PODINEH. Online payment and backend order submission will be enabled later."
+                                "Notice: Final order submission is not active yet. This order is currently saved only on this device and has not been sent to ACO PART PODINEH. It is not a confirmed order."
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onTertiaryContainer

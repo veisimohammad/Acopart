@@ -96,12 +96,13 @@ fun AcoAsyncDrawable(
     contentScale: ContentScale = ContentScale.Crop
 ) {
     val resId = ImageAssetMapper.drawableForKey(imageKey)
-    val previewPainter = if (LocalInspectionMode.current) painterResource(resId) else null
+    val fallbackPainter = painterResource(resId)
+    val model = if (imageKey.startsWith("https://") || imageKey.startsWith("http://")) imageKey else resId
     AsyncImage(
-        model = resId,
+        model = model,
         contentDescription = contentDescription,
-        placeholder = previewPainter,
-        error = previewPainter,
+        placeholder = fallbackPainter,
+        error = fallbackPainter,
         modifier = modifier,
         contentScale = contentScale
     )
@@ -151,42 +152,6 @@ fun AcoOfficialLogoBanner(
                 .padding(10.dp),
             contentScale = ContentScale.Fit
         )
-    }
-}
-
-@Composable
-fun DemoModeStrip(modifier: Modifier = Modifier) {
-    val lang = LocalAppLanguage.current
-    val text = if (lang == AppLanguage.PERSIAN) {
-        "نسخه نمایشی آفلاین • اطلاعات فنی و قیمت‌ها صرفاً آزمایشی و به ریال (IRR) است"
-    } else {
-        "Offline Demo Mode • Sample specs & prices strictly in Iranian Rial (IRR)"
-    }
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.72f),
-        shape = RoundedCornerShape(10.dp),
-        border = BorderStroke(0.8.dp, AcoOrangeAccent.copy(alpha = 0.35f))
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Filled.Info,
-                contentDescription = null,
-                tint = AcoOrangeAccent,
-                modifier = Modifier.size(16.dp)
-            )
-            Text(
-                text = text,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onTertiaryContainer,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
     }
 }
 
@@ -511,13 +476,15 @@ fun ProductCard(
                     .padding(10.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Text(
-                    text = product.technicalCode,
-                    style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFontFamily),
-                    color = MaterialTheme.colorScheme.secondary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+                if (product.technicalCode.isNotBlank()) {
+                    Text(
+                        text = product.technicalCode,
+                        style = MaterialTheme.typography.labelSmall.copy(fontFamily = JetBrainsMonoFontFamily),
+                        color = MaterialTheme.colorScheme.secondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleSmall,

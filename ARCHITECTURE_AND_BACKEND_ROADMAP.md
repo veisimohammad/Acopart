@@ -1,6 +1,6 @@
 # ACO PART PODINEH (آکو پارت پودینه) — Technical Documentation & Roadmap
 
-## 1. Architecture Overview (Offline v1.0)
+## 1. Architecture Overview
 Native Kotlin + Jetpack Compose + Material 3 application organized cleanly by architectural layers inside `app/src/main/java/com/example/`:
 
 - `core/model/`: Domain models (`Category`, `Product`, `VehicleCompatibility`, `CartItem`, `LocalOrder`, `SavedAddress`, `SearchFilter`) and future backend DTOs (`FutureApiDtos.kt`).
