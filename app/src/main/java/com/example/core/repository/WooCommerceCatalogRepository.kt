@@ -17,20 +17,13 @@ import java.net.URL
 class WooCommerceCatalogRepository(private val database: AcoDatabase) {
     private val baseUrl = "https://akopart-pudineh.ir/wp-json/wc/store/v1"
 
-    /** Removes only offline demo products and their demo categories; preserves user data. */
-    suspend fun removeDemoCatalog() = withContext(Dispatchers.IO) {
-        database.withTransaction {
-            database.productDao().deleteDemoProducts()
-            database.categoryDao().deleteAll()
-        }
-    }
-
     suspend fun syncCatalog(): Result<Int> = withContext(Dispatchers.IO) {
         runCatching {
             val categoryRows = fetchAllPages("$baseUrl/products/categories")
                 .mapNotNull { (it as? JSONObject)?.toCategoryEntity() }
             val productRows = fetchAllPages("$baseUrl/products")
                 .mapNotNull { (it as? JSONObject)?.toProductEntity() }
+            require(categoryRows.isNotEmpty()) { "Empty or invalid category response; cached catalog preserved." }
             require(productRows.isNotEmpty()) { "Empty or invalid product response; cached catalog preserved." }
 
             database.withTransaction {
@@ -46,14 +39,16 @@ class WooCommerceCatalogRepository(private val database: AcoDatabase) {
 
     private fun fetchAllPages(endpoint: String): List<Any> {
         val rows = mutableListOf<Any>()
-        for (page in 1..100) {
-            val url = "$endpoint?per_page=100&page=$page"
+        val pageSize = 100
+        val maxPages = 1000
+        for (page in 1..maxPages) {
+            val url = "$endpoint?per_page=$pageSize&page=$page"
             val response = getJson(url) as? JSONArray ?: error("Unexpected Store API response")
-            if (response.length() == 0) break
+            if (response.length() == 0) return rows
             for (i in 0 until response.length()) rows += response.get(i)
-            if (response.length() < 100) break
+            if (response.length() < pageSize) return rows
         }
-        return rows
+        error("Pagination safety limit reached; catalog was not replaced.")
     }
 
     private fun getJson(url: String): Any {
