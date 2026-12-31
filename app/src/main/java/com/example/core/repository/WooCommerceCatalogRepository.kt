@@ -19,10 +19,15 @@ class WooCommerceCatalogRepository(private val database: AcoDatabase) {
 
     suspend fun syncCatalog(): Result<Int> = withContext(Dispatchers.IO) {
         runCatching {
-            val categoryRows = fetchAllPages("$baseUrl/products/categories")
-                .mapNotNull { (it as? JSONObject)?.toCategoryEntity() }
+            val rawCategories = fetchAllPages("$baseUrl/products/categories")
+                .mapNotNull { it as? JSONObject }
+            val parentById = rawCategories.associate { it.optLong("id") to it.optLong("parent", 0L) }
+            val groupById = rawCategories.associate { category ->
+                category.optLong("id").toString() to categoryGroupFor(category.optLong("id"), parentById)
+            }
+            val categoryRows = rawCategories.mapNotNull { it.toCategoryEntity(groupById) }
             val productRows = fetchAllPages("$baseUrl/products")
-                .mapNotNull { (it as? JSONObject)?.toProductEntity() }
+                .mapNotNull { (it as? JSONObject)?.toProductEntity(groupById) }
             require(categoryRows.isNotEmpty()) { "Empty or invalid category response; cached catalog preserved." }
             require(productRows.isNotEmpty()) { "Empty or invalid product response; cached catalog preserved." }
 
@@ -74,36 +79,50 @@ class WooCommerceCatalogRepository(private val database: AcoDatabase) {
         }
     }
 
-    private fun JSONObject.toCategoryEntity(): CategoryEntity? {
+    private fun categoryGroupFor(id: Long, parentById: Map<Long, Long>): String {
+        var current = id
+        val visited = mutableSetOf<Long>()
+        repeat(100) {
+            if (current <= 0L || !visited.add(current)) return CategoryGroup.COMPLEMENTARY.id
+            when (current.toString()) {
+                "1629" -> return CategoryGroup.WIRING_HARNESSES.id
+                "1628" -> return CategoryGroup.CONNECTORS.id
+            }
+            current = parentById[current] ?: 0L
+        }
+        return CategoryGroup.COMPLEMENTARY.id
+    }
+
+    private fun JSONObject.toCategoryEntity(groupById: Map<String, String>): CategoryEntity? {
         val remoteId = optLong("id", -1L)
         val name = optString("name").trim()
         if (remoteId <= 0L || name.isBlank()) return null
         val id = remoteId.toString()
-        val group = when (id) {
-            "1629" -> CategoryGroup.WIRING_HARNESSES.id
-            "1628" -> CategoryGroup.CONNECTORS.id
-            else -> CategoryGroup.COMPLEMENTARY.id
-        }
+        val group = groupById[id] ?: CategoryGroup.COMPLEMENTARY.id
         return CategoryEntity(
             id = id, groupId = group, nameFa = name, nameEn = name,
             imageKey = optJSONObject("image")?.optString("src").orEmpty(),
             sortOrder = optInt("menu_order", 0), isPopular = false,
-            isActive = true, hasStockNotice = true
+            isActive = true, hasStockNotice = true,
+            parentId = optLong("parent", 0L).takeIf { it > 0L }?.toString() ?: "0"
         )
     }
 
-    private fun JSONObject.toProductEntity(): ProductEntity? {
+    private fun JSONObject.toProductEntity(groupById: Map<String, String>): ProductEntity? {
         val remoteId = optLong("id", -1L)
         val name = optString("name").trim()
         if (remoteId <= 0L || name.isBlank()) return null
 
-        val category = optJSONArray("categories")?.optJSONObject(0)
-        val categoryId = category?.optLong("id", 0L)?.takeIf { it > 0L }?.toString().orEmpty()
-        val group = when (categoryId) {
-            "1629" -> CategoryGroup.WIRING_HARNESSES.id
-            "1628" -> CategoryGroup.CONNECTORS.id
-            else -> CategoryGroup.COMPLEMENTARY.id
-        }
+        val categoryIds = buildList {
+            optJSONArray("categories")?.let { array ->
+                for (index in 0 until array.length()) {
+                    val id = array.optJSONObject(index)?.optLong("id", 0L) ?: 0L
+                    if (id > 0L) add(id.toString())
+                }
+            }
+        }.distinct()
+        val categoryId = categoryIds.firstOrNull().orEmpty()
+        val group = groupById[categoryId] ?: CategoryGroup.COMPLEMENTARY.id
 
         val prices = optJSONObject("prices")
         val currency = prices?.optString("currency_code").orEmpty()
@@ -146,7 +165,8 @@ class WooCommerceCatalogRepository(private val database: AcoDatabase) {
             isBestselling = false, isSpecial = false, harnessType = "", wireCount = null,
             cableLengthCm = null, connectorCount = null, connectorType = "", pinCount = null,
             rowCount = null, waterproofRating = "", terminalType = "", connectorGender = "",
-            isDemoData = false
+            isDemoData = false,
+            categoryIdsPacked = categoryIds.joinToString(";;")
         )
     }
 
