@@ -81,13 +81,5 @@ fun SplashScreen(onFinished: () -> Unit) {
             )
         }
 
-        Text(
-            text = "Offline Catalog v1.0 • IRR Only",
-            style = MaterialTheme.typography.labelSmall.copy(fontFamily = InterFontFamily),
-            color = AcoWhite.copy(alpha = 0.55f),
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = 32.dp)
-        )
     }
 }
