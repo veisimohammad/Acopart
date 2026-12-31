@@ -103,7 +103,7 @@ fun SearchScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    Text(if (lang == AppLanguage.PERSIAN) "جستجوی پیشرفته آفلاین" else "Advanced Search")
+                    Text(if (lang == AppLanguage.PERSIAN) "جستجوی پیشرفته" else "Advanced Search")
                 },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
