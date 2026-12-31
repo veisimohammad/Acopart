@@ -19,7 +19,7 @@ class WooCommerceCatalogRepository(private val database: AcoDatabase) {
 
     suspend fun syncCatalog(): Result<Int> = withContext(Dispatchers.IO) {
         runCatching {
-            val rawCategories = fetchAllPages("$baseUrl/products/categories")
+            val rawCategories = fetchAllPages("$baseUrl/products/categories?hide_empty=false")
                 .mapNotNull { it as? JSONObject }
             val parentById = rawCategories.associate { it.optLong("id") to it.optLong("parent", 0L) }
             val groupById = rawCategories.associate { category ->
@@ -47,7 +47,8 @@ class WooCommerceCatalogRepository(private val database: AcoDatabase) {
         val pageSize = 100
         val maxPages = 1000
         for (page in 1..maxPages) {
-            val url = "$endpoint?per_page=$pageSize&page=$page"
+            val separator = if ('?' in endpoint) "&" else "?"
+            val url = "$endpoint$separator" + "per_page=$pageSize&page=$page"
             val response = getJson(url) as? JSONArray ?: error("Unexpected Store API response")
             if (response.length() == 0) return rows
             for (i in 0 until response.length()) rows += response.get(i)
