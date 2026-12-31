@@ -131,7 +131,7 @@ fun ProfileScreen(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = profile.fullName.ifBlank {
-                                    if (lang == AppLanguage.PERSIAN) "کاربر مهمان (آفلاین)" else "Guest Customer (Offline)"
+                                    if (lang == AppLanguage.PERSIAN) "کاربر مهمان" else "Guest Customer"
                                 },
                                 style = MaterialTheme.typography.titleMedium,
                                 color = AcoWhite
@@ -252,7 +252,7 @@ fun ProfileScreen(
                         ProfileMenuRow(
                             icon = Icons.Filled.SupportAgent,
                             title = if (lang == AppLanguage.PERSIAN) "پشتیبانی مشتریان" else "Customer Support",
-                            subtitle = if (lang == AppLanguage.PERSIAN) "راهنمای نسخه آفلاین" else "Offline edition info",
+                            subtitle = "",
                             onClick = { showSupportDialog = true }
                         )
                         HorizontalDivider()
@@ -311,9 +311,9 @@ fun ProfileScreen(
             text = {
                 Text(
                     if (lang == AppLanguage.PERSIAN) {
-                        "این نسخه کاملاً آفلاین است و داده‌های شما با هیچ سروری همگام‌سازی نمی‌شوند. شماره تماس و راه‌های ارتباطی رسمی شرکت در فاز اتصال سرور اضافه خواهند شد."
+                        "راه‌های ارتباطی و اطلاعات تماس پشتیبانی مشتریان پس از نهایی شدن، در همین بخش قرار می‌گیرد."
                     } else {
-                        "This edition runs strictly offline and does not sync data across devices. Official company contacts will be added after backend integration."
+                        "Customer support contact details will be displayed here once they are finalized."
                     }
                 )
             },
