@@ -75,7 +75,9 @@ class LocalProductRepository(
 
         val filtered = allProducts.filter { p ->
             if (filter.categoryGroup != null && p.categoryGroup != filter.categoryGroup) return@filter false
-            if (!filter.categoryId.isNullOrBlank() && p.categoryId != filter.categoryId) return@filter false
+            if (!filter.categoryId.isNullOrBlank() &&
+                p.categoryId != filter.categoryId && filter.categoryId !in p.categoryIds
+            ) return@filter false
             if (filter.availableOnly && (!p.isAvailable || p.stockQuantity <= 0)) return@filter false
             if (!filter.brand.isNullOrBlank() && !p.brand.equals(filter.brand, ignoreCase = true)) return@filter false
             if (!filter.harnessType.isNullOrBlank() && !p.harnessType.equals(filter.harnessType, ignoreCase = true)) return@filter false
