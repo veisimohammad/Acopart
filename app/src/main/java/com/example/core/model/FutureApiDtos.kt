@@ -2,7 +2,7 @@ package com.example.core.model
 
 /**
  * Data Transfer Objects prepared for the future Node.js + TypeScript + PostgreSQL REST API.
- * No external network service is connected in version 1.0 (strictly offline).
+ * Data transfer objects reserved for the remote API integration.
  */
 data class RemoteProductDto(
     val id: String,
