@@ -10,9 +10,7 @@
     <string name="search_placeholder">نام محصول یا کد فنی را جستجو کنید</string>
     <string name="currency_unit">ریال</string>
     <string name="price_inquiry">استعلام قیمت</string>
-    <string name="demo_data_notice">نسخه آزمایشی آفلاین — داده‌های نمایشی با قیمت صرفاً به ریال</string>
     <string name="order_status_local">ثبت محلی سفارش</string>
-    <string name="offline_order_disclaimer">این نسخه آفلاین است. سفارش ثبت‌شده فقط روی این دستگاه ذخیره می‌شود و توسط شرکت دریافت نشده است. پرداخت آنلاین و ارسال سفارش به سرور در فاز بعدی فعال خواهد شد.</string>
     <string name="categories_title">دسته‌بندی محصولات</string>
     <string name="group_wiring_harnesses">دسته‌سیم‌های خودرو</string>
     <string name="group_connectors">سوکت و کانکتورهای الکتریکی</string>
