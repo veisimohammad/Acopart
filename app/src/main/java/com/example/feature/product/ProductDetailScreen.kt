@@ -459,9 +459,9 @@ fun ProductDetailScreen(
             text = {
                 Text(
                     if (lang == AppLanguage.PERSIAN) {
-                        "در نسخه اول آفلاین، ارتباط مستقیم با سرور فعال نیست. اطلاعات تماس رسمی شرکت پس از اتصال پنل مدیریت در این بخش نمایش داده خواهد شد."
+                        "اطلاعات تماس واحد فروش پس از نهایی شدن، در همین بخش نمایش داده می‌شود."
                     } else {
-                        "Direct server connectivity is disabled in offline v1.0. Verified company sales contacts will be configured via the future admin panel."
+                        "Verified company sales contact details will be displayed here once finalized."
                     }
                 )
             },
