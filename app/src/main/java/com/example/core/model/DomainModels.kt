@@ -81,7 +81,7 @@ data class Product(
     val isNewest: Boolean = false,
     val isBestselling: Boolean = false,
     val isSpecial: Boolean = false,
-    // Optional category-specific technical attributes for offline search filters
+    // Optional category-specific technical attributes for search filters
     val harnessType: String = "",
     val wireCount: Int? = null,
     val cableLengthCm: Int? = null,
