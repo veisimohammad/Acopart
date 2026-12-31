@@ -17,6 +17,10 @@ import java.net.URL
 class WooCommerceCatalogRepository(private val database: AcoDatabase) {
     private val baseUrl = "https://akopart-pudineh.ir/wp-json/wc/store/v1"
 
+    suspend fun removeDemoProducts() = withContext(Dispatchers.IO) {
+        database.productDao().deleteDemoProducts()
+    }
+
     suspend fun syncCatalog(): Result<Int> = withContext(Dispatchers.IO) {
         runCatching {
             val rawCategories = fetchAllPages("$baseUrl/products/categories?hide_empty=false")
