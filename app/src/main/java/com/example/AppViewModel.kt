@@ -97,9 +97,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     init {
-        // Remove offline demonstration rows before showing the catalog; then load only live WooCommerce data.
+        // Keep the last valid catalog visible until a complete remote snapshot is fetched.
+        // The repository replaces cached rows atomically only after validation succeeds.
         viewModelScope.launch {
-            remoteCatalogRepository.removeDemoCatalog()
             remoteCatalogRepository.syncCatalog()
         }
     }
