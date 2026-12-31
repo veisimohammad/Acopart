@@ -38,7 +38,6 @@ import com.example.core.localization.AppLanguage
 import com.example.core.model.Category
 import com.example.core.model.CategoryGroup
 import com.example.core.model.Product
-import com.example.core.ui.components.DemoModeStrip
 import com.example.core.ui.components.EmptyStateView
 import com.example.core.ui.components.ProductCard
 import com.example.core.ui.components.SectionHeaderRow
@@ -65,7 +64,7 @@ fun CatalogScreen(
     val lang = LocalAppLanguage.current
     var selectedGroup by remember(initialGroup) { mutableStateOf(initialGroup) }
     var selectedCategoryId by remember(initialCategoryId) { mutableStateOf(initialCategoryId) }
-    var showCategoriesOverview by remember(initialCategoryId) { mutableStateOf(initialCategoryId == null) }
+    var showCategoriesOverview by remember(initialCategoryId) { mutableStateOf(true) }
 
     val selectedCategoryIds = remember(categories, selectedCategoryId) {
         if (selectedCategoryId == null) emptySet() else {
@@ -138,7 +137,7 @@ fun CatalogScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            item { DemoModeStrip() }
+            // Categories are loaded dynamically from the WooCommerce catalog.
 
             // Group filter chips
             item {
@@ -238,11 +237,11 @@ fun CatalogScreen(
             if (filteredProducts.isEmpty()) {
                 item {
                     EmptyStateView(
-                        title = if (lang == AppLanguage.PERSIAN) "محصولی در این دسته ثبت نشده" else "No demo items in this category",
+                        title = if (lang == AppLanguage.PERSIAN) "در این دسته‌بندی هنوز محصولی ثبت نشده است" else "No products are currently assigned to this category",
                         subtitle = if (lang == AppLanguage.PERSIAN) {
-                            "همه دسته‌بندی‌ها برای مدیریت آینده آماده شده‌اند. برخی دسته‌ها در نسخه نمایشی آفلاین فاقد موجودی نمونه هستند."
+                            "محصولات این بخش پس از ثبت و انتشار در فروشگاه، در همگام‌سازی بعدی نمایش داده می‌شوند."
                         } else {
-                            "All categories are editable for the future admin system. Some categories have no sample stock in offline mode."
+                            "Products appear here after they are published in the online store and the catalog is synchronized."
                         },
                         actionLabel = if (lang == AppLanguage.PERSIAN) "مشاهده همه محصولات" else "Show All Products",
                         onAction = {
