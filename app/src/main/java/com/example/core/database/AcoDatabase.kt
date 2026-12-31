@@ -13,7 +13,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         CartItemEntity::class, SavedAddressEntity::class, LocalOrderEntity::class,
         OrderItemEntity::class, SearchHistoryEntity::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 abstract class AcoDatabase : RoomDatabase() {
@@ -34,6 +34,13 @@ abstract class AcoDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE categories ADD COLUMN parentId TEXT NOT NULL DEFAULT '0'")
+                db.execSQL("ALTER TABLE products ADD COLUMN categoryIdsPacked TEXT NOT NULL DEFAULT ''")
+            }
+        }
+
         @Volatile private var instance: AcoDatabase? = null
 
         fun getInstance(context: Context): AcoDatabase =
@@ -42,7 +49,7 @@ abstract class AcoDatabase : RoomDatabase() {
                     context.applicationContext,
                     AcoDatabase::class.java,
                     "aco_part_podineh.db"
-                ).addMigrations(MIGRATION_1_2).build().also { instance = it }
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3).build().also { instance = it }
             }
     }
 }
