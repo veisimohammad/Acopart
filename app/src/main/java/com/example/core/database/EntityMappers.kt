@@ -23,7 +23,8 @@ fun CategoryEntity.toDomain(): Category = Category(
     sortOrder = sortOrder,
     isPopular = isPopular,
     isActive = isActive,
-    hasStockNotice = hasStockNotice
+    hasStockNotice = hasStockNotice,
+    parentId = parentId
 )
 
 fun Category.toEntity(): CategoryEntity = CategoryEntity(
@@ -35,7 +36,8 @@ fun Category.toEntity(): CategoryEntity = CategoryEntity(
     sortOrder = sortOrder,
     isPopular = isPopular,
     isActive = isActive,
-    hasStockNotice = hasStockNotice
+    hasStockNotice = hasStockNotice,
+    parentId = parentId
 )
 
 fun packSpecs(specs: List<ProductSpec>): String =
@@ -104,7 +106,8 @@ fun ProductEntity.toDomain(): Product = Product(
     waterproofRating = waterproofRating,
     terminalType = terminalType,
     connectorGender = connectorGender,
-    isDemoData = isDemoData
+    isDemoData = isDemoData,
+    categoryIds = categoryIdsPacked.split(RECORD_SEP).filter { it.isNotBlank() }.ifEmpty { listOf(categoryId).filter { it.isNotBlank() } }
 )
 
 fun Product.toEntity(): ProductEntity = ProductEntity(
@@ -142,7 +145,8 @@ fun Product.toEntity(): ProductEntity = ProductEntity(
     waterproofRating = waterproofRating,
     terminalType = terminalType,
     connectorGender = connectorGender,
-    isDemoData = isDemoData
+    isDemoData = isDemoData,
+    categoryIdsPacked = categoryIds.distinct().joinToString(RECORD_SEP)
 )
 
 fun CartItemEntity.toDomain(): CartItem = CartItem(
