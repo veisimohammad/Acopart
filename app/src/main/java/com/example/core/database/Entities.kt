@@ -1,5 +1,6 @@
 package com.example.core.database
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -16,7 +17,7 @@ data class CategoryEntity(
     val isPopular: Boolean,
     val isActive: Boolean,
     val hasStockNotice: Boolean,
-    val parentId: String = "0"
+    @ColumnInfo(defaultValue = "'0'") val parentId: String = "0"
 )
 
 @Entity(
@@ -64,7 +65,7 @@ data class ProductEntity(
     val terminalType: String,
     val connectorGender: String,
     val isDemoData: Boolean,
-    val categoryIdsPacked: String = ""
+    @ColumnInfo(defaultValue = "''") val categoryIdsPacked: String = ""
 )
 
 @Entity(tableName = "favorites")
